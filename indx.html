@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام اللياقة والغذاء الشامل</title>
+    <!-- تضمين مكتبة Tailwind CSS للتصميم -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تضمين خطوط جوجل (Cairo) لدعم اللغة العربية بشكل جميل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- تضمين أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10B981', // أخضر زمردي
+                        secondary: '#3B82F6', // أزرق
+                        dark: '#1F2937',
+                        light: '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        /* تأثيرات حركية بسيطة */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* إخفاء شريط التمرير مع إبقائه يعمل */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-active {
+            border-bottom: 3px solid #10B981;
+            color: #10B981;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="text-gray-800 font-sans antialiased min-h-screen pb-12">
+
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-md py-4">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 text-primary font-bold text-2xl">
+                <i class="fa-solid fa-dumbbell"></i>
+                <span>فيت-عرب</span>
+            </div>
+            <div class="text-sm text-gray-500">مدربك الشخصي الذكي</div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 mt-8">
+        
+        <!-- قسم إدخال البيانات -->
+        <section id="inputSection" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8 fade-in">
+            <h2 class="text-2xl font-bold mb-6 text-center text-dark"><i class="fa-solid fa-calculator text-primary ml-2"></i>أدخل بياناتك لحساب خطتك</h2>
+            
+            <div id="errorMsg" class="hidden bg-red-100 text-red-700 p-3 rounded mb-4 text-sm text-center"></div>
+
+            <form id="fitnessForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- الجنس -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">الجنس</label>
+                    <select id="gender" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition">
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                    </select>
+                </div>
+
+                <!-- العمر -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">العمر (سنوات)</label>
+                    <input type="number" id="age" min="10" max="100" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition" placeholder="مثال: 25" required>
+                </div>
+
+                <!-- الطول -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">الطول (سم)</label>
+                    <input type="number" id="height" min="100" max="250" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition" placeholder="مثال: 175" required>
+                </div>
+
+                <!-- الوزن -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">الوزن (كجم)</label>
+                    <input type="number" id="weight" min="30" max="300" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition" placeholder="مثال: 75" required>
+                </div>
+
+                <!-- مستوى النشاط -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">مستوى النشاط اليومي</label>
+                    <select id="activity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition">
+                        <option value="1.2">خامل (قليل أو معدوم الحركة)</option>
+                        <option value="1.375">نشاط خفيف (تمارين خفيفة 1-3 أيام)</option>
+                        <option value="1.55" selected>نشاط متوسط (تمارين متوسطة 3-5 أيام)</option>
+                        <option value="1.725">نشيط جداً (تمارين شاقة 6-7 أيام)</option>
+                    </select>
+                </div>
+
+                <!-- الهدف -->
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-700">الهدف</label>
+                    <select id="goal" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:outline-none transition">
+                        <option value="lose">خسارة الوزن (حرق الدهون)</option>
+                        <option value="maintain">الحفاظ على الوزن</option>
+                        <option value="gain">زيادة الوزن (بناء العضلات)</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2 lg:col-span-3 mt-4">
+                    <button type="submit" class="w-full bg-primary hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 transform hover:-translate-y-1 text-lg">
+                        <i class="fa-solid fa-wand-magic-sparkles ml-2"></i> إنشاء خطتي المخصصة
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- قسم النتائج (مخفي افتراضياً) -->
+        <section id="resultsSection" class="hidden fade-in">
+            
+            <!-- ملخص الحسابات -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- بطاقة مؤشر كتلة الجسم -->
+                <div class="bg-white rounded-2xl shadow p-6 text-center border-t-4 border-blue-500">
+                    <h3 class="text-gray-500 text-sm font-bold mb-2">مؤشر كتلة الجسم (BMI)</h3>
+                    <div id="bmiValue" class="text-4xl font-bold text-dark mb-2">--</div>
+                    <div id="bmiStatus" class="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-gray-200 text-gray-700">--</div>
+                </div>
+                <!-- بطاقة السعرات المطلوبة -->
+                <div class="bg-white rounded-2xl shadow p-6 text-center border-t-4 border-primary">
+                    <h3 class="text-gray-500 text-sm font-bold mb-2">السعرات الحرارية المستهدفة</h3>
+                    <div class="text-4xl font-bold text-dark mb-2"><span id="targetCalories">--</span></div>
+                    <div class="text-sm text-gray-600">سعرة حرارية / يومياً</div>
+                </div>
+                <!-- بطاقة الماكروز (تقريبي) -->
+                <div class="bg-white rounded-2xl shadow p-6 text-center border-t-4 border-orange-500">
+                    <h3 class="text-gray-500 text-sm font-bold mb-2">توزيع العناصر (الماكروز)</h3>
+                    <div class="flex justify-around mt-4 text-sm font-bold">
+                        <div class="text-red-500"><i class="fa-solid fa-drumstick-bite block mb-1"></i><span id="proteinGrams">--</span>g<br>بروتين</div>
+                        <div class="text-yellow-600"><i class="fa-solid fa-bread-slice block mb-1"></i><span id="carbsGrams">--</span>g<br>كارب</div>
+                        <div class="text-orange-400"><i class="fa-solid fa-cheese block mb-1"></i><span id="fatGrams">--</span>g<br>دهون</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نظام التبويبات -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="flex border-b overflow-x-auto no-scrollbar">
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-gray-600 font-semibold hover:bg-gray-50 transition tab-active" onclick="switchTab('diet')">
+                        <i class="fa-solid fa-utensils ml-2"></i>النظام الغذائي
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-gray-600 font-semibold hover:bg-gray-50 transition" onclick="switchTab('workout')">
+                        <i class="fa-solid fa-person-running ml-2"></i>جدول التمارين
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center text-gray-600 font-semibold hover:bg-gray-50 transition" onclick="switchTab('report')">
+                        <i class="fa-solid fa-chart-line ml-2"></i>التقرير الأسبوعي
+                    </button>
+                </div>
+
+                <!-- محتوى التبويبات -->
+                <div class="p-6 md:p-8 min-h-[400px]">
+                    
+                    <!-- تبويب النظام الغذائي -->
+                    <div id="dietTab" class="tab-content fade-in block">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold text-dark">خطة الوجبات المقترحة</h3>
+                            <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-fire ml-1"></i> محسوبة حسب هدفك</span>
+                        </div>
+                        <p class="text-gray-600 mb-6">هذه خطة مقترحة قابلة للتعديل بناءً على السعرات المحسوبة لك (<span id="dietCalReminder" class="font-bold"></span> سعرة).</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="mealsContainer">
+                            <!-- سيتم حقن الوجبات هنا عبر جافاسكريبت -->
+                        </div>
+
+                        <div class="mt-6 bg-blue-50 p-4 rounded-lg border-r-4 border-blue-500">
+                            <h4 class="font-bold text-blue-800 mb-2"><i class="fa-solid fa-droplet ml-2"></i>تذكير بشرب الماء</h4>
+                            <p class="text-blue-700 text-sm">احرص على شرب ما لا يقل عن <strong id="waterIntake">3</strong> لتر من الماء يومياً لتعزيز الحرق وصحة العضلات.</p>
+                        </div>
+                    </div>
+
+                    <!-- تبويب التمارين -->
+                    <div id="workoutTab" class="tab-content fade-in hidden">
+                        <h3 class="text-2xl font-bold text-dark mb-4">جدول التمارين (جيم / منزلي)</h3>
+                        <p class="text-gray-600 mb-6">جدول تدريبي مقسم على 4 أيام في الأسبوع مع توفير بدائل منزلية لمن لا يمتلك أدوات.</p>
+                        
+                        <div class="space-y-4">
+                            <!-- اليوم الأول -->
+                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                <div class="flex justify-between items-center border-b pb-2 mb-3">
+                                    <h4 class="font-bold text-lg text-primary">اليوم الأول: الدفع (صدر، أكتاف، ترايسبس)</h4>
+                                    <span class="text-sm text-gray-500">45-60 دقيقة</span>
+                                </div>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2 text-sm">
+                                    <li><strong>تمرين الصدر (Bench Press):</strong> 3 جولات × 10 عدات. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: تمرين الضغط (Push-ups) على الأرض أو الركبة.</span></li>
+                                    <li><strong>تمرين الأكتاف (Overhead Press):</strong> 3 جولات × 12 عدة. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: ضغط الأكتاف باستخدام زجاجات ماء أو حبال مقاومة.</span></li>
+                                    <li><strong>تمرين الترايسبس (Triceps Extension):</strong> 3 جولات × 15 عدة. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: تمرين الغطس (Dips) على حافة كرسي.</span></li>
+                                </ul>
+                            </div>
+
+                            <!-- اليوم الثاني -->
+                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                <div class="flex justify-between items-center border-b pb-2 mb-3">
+                                    <h4 class="font-bold text-lg text-primary">اليوم الثاني: السحب (ظهر، بايسيبس)</h4>
+                                    <span class="text-sm text-gray-500">45-60 دقيقة</span>
+                                </div>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2 text-sm">
+                                    <li><strong>السحب العلوي (Pull-downs / Pull-ups):</strong> 3 جولات × 8-10 عدات. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: العقلة (إن وجدت) أو تمرين السوبرمان على الأرض.</span></li>
+                                    <li><strong>التجديف (Barbell Row):</strong> 3 جولات × 12 عدة. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: التجديف بحقيبة ظهر ثقيلة.</span></li>
+                                    <li><strong>تمرين البايسيبس (Bicep Curls):</strong> 3 جولات × 15 عدة. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: الرفع باستخدام زجاجات ماء أو حقيبة.</span></li>
+                                </ul>
+                            </div>
+
+                            <!-- اليوم الثالث -->
+                            <div class="border rounded-lg p-4 bg-gray-50 text-center">
+                                <h4 class="font-bold text-gray-700"><i class="fa-solid fa-bed ml-2"></i>اليوم الثالث: راحة استشفائية (أو مشي خفيف 30 دقيقة)</h4>
+                            </div>
+
+                            <!-- اليوم الرابع -->
+                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                <div class="flex justify-between items-center border-b pb-2 mb-3">
+                                    <h4 class="font-bold text-lg text-primary">اليوم الرابع: الأرجل والبطن (الجزء السفلي)</h4>
+                                    <span class="text-sm text-gray-500">45-60 دقيقة</span>
+                                </div>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2 text-sm">
+                                    <li><strong>السكوات (Barbell Squats):</strong> 4 جولات × 10 عدات. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: سكوات بوزن الجسم أو حمل حقيبة ثقيلة (Goblet Squat).</span></li>
+                                    <li><strong>الطعنات (Lunges):</strong> 3 جولات × 12 عدة لكل رجل. <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: الطعنات بوزن الجسم.</span></li>
+                                    <li><strong>تمارين البطن (Crunches & Planks):</strong> 3 جولات (بلانك 45 ثانية + كرانش 15 عدة). <br><span class="text-green-600 text-xs mr-4"><i class="fa-solid fa-house ml-1"></i>بديل منزلي: نفس التمارين على الأرض.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تبويب التقرير الأسبوعي -->
+                    <div id="reportTab" class="tab-content fade-in hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-bold text-dark">متتبع الالتزام الأسبوعي</h3>
+                            <button onclick="resetTracker()" class="text-sm text-red-500 hover:text-red-700 underline">تصفير الجدول</button>
+                        </div>
+                        <p class="text-gray-600 mb-6">قم بتحديد الأيام التي التزمت فيها بالنظام الغذائي والتمارين لتتبع مدى تقدمك عبر الأسبوع.</p>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-100 text-gray-700">
+                                        <th class="p-3 border">اليوم</th>
+                                        <th class="p-3 border text-center">الالتزام بالدايت <i class="fa-solid fa-apple-whole text-red-500 mr-1"></i></th>
+                                        <th class="p-3 border text-center">أداء التمرين <i class="fa-solid fa-dumbbell text-gray-600 mr-1"></i></th>
+                                        <th class="p-3 border text-center">شرب الماء (3 لتر) <i class="fa-solid fa-glass-water text-blue-500 mr-1"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trackerBody">
+                                    <!-- يتم توليد الأيام عبر جافاسكريبت -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- شريط التقدم الوهمي -->
+                        <div class="mt-8">
+                            <h4 class="font-bold mb-2">نسبة الالتزام هذا الأسبوع:</h4>
+                            <div class="w-full bg-gray-200 rounded-full h-4 mb-1">
+                                <div id="progressBar" class="bg-primary h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500" id="progressText">قم بتحديد المربعات أعلاه لحساب النسبة.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- تذييل -->
+    <footer class="text-center text-gray-500 text-sm mt-8 border-t pt-4">
+        <p>تم الإنشاء بواسطة نظام الذكاء الاصطناعي - معلومات اللياقة هي للاسترشاد فقط.</p>
+    </footer>
+
+    <script>
+        // --- دوال التنقل بين التبويبات ---
+        function switchTab(tabId) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // إزالة التنسيق النشط من جميع الأزرار
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.remove('border-b-2', 'border-primary', 'text-primary');
+            });
+            
+            // إظهار التبويب المطلوب
+            document.getElementById(tabId + 'Tab').classList.remove('hidden');
+            
+            // تفعيل الزر الذي تم النقر عليه
+            event.currentTarget.classList.add('tab-active');
+        }
+
+        // --- توليد جدول التتبع الأسبوعي ---
+        const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+        function initTracker() {
+            const tbody = document.getElementById('trackerBody');
+            tbody.innerHTML = '';
+            days.forEach((day, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b hover:bg-gray-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 border font-semibold">${day}</td>
+                    <td class="p-3 border text-center"><input type="checkbox" class="w-5 h-5 text-primary rounded focus:ring-primary tracker-cb" onchange="updateProgress()"></td>
+                    <td class="p-3 border text-center"><input type="checkbox" class="w-5 h-5 text-primary rounded focus:ring-primary tracker-cb" onchange="updateProgress()"></td>
+                    <td class="p-3 border text-center"><input type="checkbox" class="w-5 h-5 text-primary rounded focus:ring-primary tracker-cb" onchange="updateProgress()"></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.tracker-cb');
+            const checked = document.querySelectorAll('.tracker-cb:checked').length;
+            const percentage = Math.round((checked / checkboxes.length) * 100);
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = percentage + '%';
+            
+            if(percentage < 40) progressBar.className = "bg-red-500 h-4 rounded-full transition-all duration-500";
+            else if(percentage < 75) progressBar.className = "bg-yellow-500 h-4 rounded-full transition-all duration-500";
+            else progressBar.className = "bg-green-500 h-4 rounded-full transition-all duration-500";
+
+            document.getElementById('progressText').innerText = `نسبة إنجازك: ${percentage}%`;
+        }
+
+        function resetTracker() {
+            document.querySelectorAll('.tracker-cb').forEach(cb => cb.checked = false);
+            updateProgress();
+        }
+
+        // --- المنطق الرئيسي للحسابات والتوليد ---
+        document.getElementById('fitnessForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.classList.add('hidden');
+
+            // جلب القيم
+            const gender = document.getElementById('gender').value;
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseInt(document.getElementById('height').value);
+            const weight = parseInt(document.getElementById('weight').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+
+            // التحقق من صحة البيانات
+            if(!age || !height || !weight || age <= 0 || height <= 0 || weight <= 0) {
+                errorMsg.innerText = "يرجى إدخال أرقام صحيحة أكبر من الصفر في جميع الحقول.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // 1. حساب BMI
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+            document.getElementById('bmiValue').innerText = bmi;
+            
+            let bmiStatusText = "";
+            let bmiStatusClass = "";
+            if (bmi < 18.5) { bmiStatusText = "نقص في الوزن"; bmiStatusClass = "bg-yellow-200 text-yellow-800"; }
+            else if (bmi < 24.9) { bmiStatusText = "وزن طبيعي"; bmiStatusClass = "bg-green-200 text-green-800"; }
+            else if (bmi < 29.9) { bmiStatusText = "زيادة في الوزن"; bmiStatusClass = "bg-orange-200 text-orange-800"; }
+            else { bmiStatusText = "سمنة"; bmiStatusClass = "bg-red-200 text-red-800"; }
+            
+            const bmiStatusEl = document.getElementById('bmiStatus');
+            bmiStatusEl.innerText = bmiStatusText;
+            bmiStatusEl.className = `inline-block px-3 py-1 rounded-full text-sm font-semibold ${bmiStatusClass}`;
+
+            // 2. حساب BMR (معادلة Mifflin-St Jeor)
+            let bmr;
+            if (gender === 'male') {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) + 5;
+            } else {
+                bmr = (10 * weight) + (6.25 * height) - (5 * age) - 161;
+            }
+
+            // 3. حساب TDEE (إجمالي احتياج الطاقة اليومي)
+            const tdee = Math.round(bmr * activity);
+
+            // 4. حساب السعرات المستهدفة حسب الهدف
+            let targetCalories = tdee;
+            if (goal === 'lose') {
+                targetCalories -= 500; // عجز 500 سعرة لفقدان الوزن
+            } else if (goal === 'gain') {
+                targetCalories += 500; // فائض 500 سعرة لبناء العضل
+            }
+            
+            // الحد الأدنى الآمن للسعرات
+            if(gender === 'male' && targetCalories < 1500) targetCalories = 1500;
+            if(gender === 'female' && targetCalories < 1200) targetCalories = 1200;
+
+            document.getElementById('targetCalories').innerText = targetCalories;
+            document.getElementById('dietCalReminder').innerText = targetCalories;
+
+            // 5. حساب الماكروز (توزيع تقريبي: 30% بروتين، 40% كارب، 30% دهون)
+            const proteinCals = targetCalories * 0.30;
+            const carbsCals = targetCalories * 0.40;
+            const fatCals = targetCalories * 0.30;
+
+            // جرام البروتين/الكارب = 4 سعرات، جرام الدهون = 9 سعرات
+            document.getElementById('proteinGrams').innerText = Math.round(proteinCals / 4);
+            document.getElementById('carbsGrams').innerText = Math.round(carbsCals / 4);
+            document.getElementById('fatGrams').innerText = Math.round(fatCals / 9);
+
+            // 6. حساب الماء (حوالي 35 مل لكل كجم)
+            const waterLiters = ((weight * 35) / 1000).toFixed(1);
+            document.getElementById('waterIntake').innerText = waterLiters;
+
+            // 7. توليد وجبات مقترحة ديناميكية
+            generateMeals(targetCalories, goal);
+
+            // 8. إظهار قسم النتائج والتمرير إليه
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            // تهيئة جدول التتبع إذا لم يكن مهيئاً
+            if(document.getElementById('trackerBody').innerHTML === '') {
+                initTracker();
+            }
+        });
+
+        // دالة توليد الوجبات بناءً على السعرات
+        function generateMeals(calories, goal) {
+            const container = document.getElementById('mealsContainer');
+            container.innerHTML = '';
+
+            // تقسيم السعرات على الوجبات
+            const breakfastCals = Math.round(calories * 0.25);
+            const lunchCals = Math.round(calories * 0.35);
+            const dinnerCals = Math.round(calories * 0.25);
+            const snackCals = Math.round(calories * 0.15);
+
+            const meals = [
+                {
+                    title: "وجبة الإفطار",
+                    icon: "fa-sun",
+                    cals: breakfastCals,
+                    bg: "bg-orange-50",
+                    border: "border-orange-200",
+                    options: goal === 'lose' ? 
+                        `بيضتان مسلوقتان + شريحة خبز أسمر + نصف كوب شوفان بحليب خالي الدسم.` : 
+                        `3 بيضات مقلية بزيت زيتون + رغيف خبز كامل + كوب شوفان بالمكسرات.`
+                },
+                {
+                    title: "وجبة الغداء",
+                    icon: "fa-bowl-food",
+                    cals: lunchCals,
+                    bg: "bg-green-50",
+                    border: "border-green-200",
+                    options: goal === 'lose' ? 
+                        `150 جم صدر دجاج مشوي + 4 ملاعق أرز بني + طبق سلطة خضراء كبير.` : 
+                        `250 جم لحم أو دجاج + 8 ملاعق أرز أبيض/مكرونة + خضار سوتيه.`
+                },
+                {
+                    title: "وجبة العشاء",
+                    icon: "fa-moon",
+                    cals: dinnerCals,
+                    bg: "bg-blue-50",
+                    border: "border-blue-200",
+                    options: goal === 'lose' ? 
+                        `علبة تونة مصفاة من الزيت + سلطة أو 150 جم جبن قريش بخيار.` : 
+                        `علبة تونة بالزيت + بطاطا مشوية + جبن أبيض كامل الدسم.`
+                },
+                {
+                    title: "وجبة خفيفة (سناك)",
+                    icon: "fa-apple-whole",
+                    cals: snackCals,
+                    bg: "bg-yellow-50",
+                    border: "border-yellow-200",
+                    options: `ثمرة فاكهة (موز/تفاح) + قبضة يد من المكسرات النيئة (لوز/جوز) أو كوب زبادي يوناني.`
+                }
+            ];
+
+            meals.forEach(meal => {
+                const card = document.createElement('div');
+                card.className = `${meal.bg} border ${meal.border} rounded-lg p-4 relative overflow-hidden transition hover:shadow-md`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold text-lg text-gray-800"><i class="fa-solid ${meal.icon} text-gray-500 ml-2"></i>${meal.title}</h4>
+                        <span class="bg-white px-2 py-1 rounded text-xs font-bold text-gray-600 shadow-sm">~ ${meal.cals} سعرة</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mt-2 leading-relaxed">${meal.options}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // تهيئة مبدئية
+        initTracker();
+    </script>
+</body>
+</html>
